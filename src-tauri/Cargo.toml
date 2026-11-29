@@ -2,7 +2,7 @@
 name = "anime-sama"
 version = "1.0.22"
 description = "The anime-sama.to desktop app!"
-authors = ["Trax"]
+authors = ["Tundra"]
 license = "MPL-2.0"
 edition = "2021"
 rust-version = "1.77.2"

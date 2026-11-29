@@ -42,10 +42,10 @@ Set-Content -Path $yamlPath -Value $yml -NoNewline -Encoding UTF8
 
 $previous = $ErrorActionPreference
 $ErrorActionPreference = "Continue"
-gh release view $version --repo traxcs/anime-sama-fr-desktop *> $null
+gh release view $version --repo 1undra/anime-sama-fr-desktop *> $null
 $exists = $LASTEXITCODE -eq 0
 $ErrorActionPreference = $previous
 if ($exists) {
-    gh release delete $version --repo traxcs/anime-sama-fr-desktop --yes
+    gh release delete $version --repo 1undra/anime-sama-fr-desktop --yes
 }
-gh release create $version $installer $yamlPath --repo traxcs/anime-sama-fr-desktop --title $version --generate-notes
+gh release create $version $installer $yamlPath --repo 1undra/anime-sama-fr-desktop --title $version --generate-notes

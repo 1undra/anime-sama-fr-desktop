@@ -2,62 +2,62 @@
 <div id="readme-head" align="center">
     <h1 id="readme-title">Anime Sama.to Desktop</h1>
     <h4 id="readme-description">The anime-sama.to desktop app!</h4>
-    <a id="readme-shield-last-commit" href="https://github.com/traxcs/anime-sama-fr-desktop/commits/main">
-        <img id="readme-shield-last-commit-img" src="https://badgen.net/github/last-commit/traxcs/anime-sama-fr-desktop?style=flat&labelColor=555&color=007ec6" alt="Last commit" />
+    <a id="readme-shield-last-commit" href="https://github.com/1undra/anime-sama-fr-desktop/commits/main">
+        <img id="readme-shield-last-commit-img" src="https://badgen.net/github/last-commit/1undra/anime-sama-fr-desktop?style=flat&labelColor=555&color=007ec6" alt="Last commit" />
     </a>
-    <a id="readme-shield-release-date" href="https://github.com/traxcs/anime-sama-fr-desktop/releases/latest">
-        <img id="readme-shield-release-date-img" src="https://img.shields.io/github/release-date/traxcs/anime-sama-fr-desktop?cacheSeconds=3600" alt="Release date" />
+    <a id="readme-shield-release-date" href="https://github.com/1undra/anime-sama-fr-desktop/releases/latest">
+        <img id="readme-shield-release-date-img" src="https://img.shields.io/github/release-date/1undra/anime-sama-fr-desktop?cacheSeconds=3600" alt="Release date" />
     </a>
     <a id="readme-shield-downloads">
-        <img id="readme-shield-downloads-img" src="https://badgen.net/github/assets-dl/traxcs/anime-sama-fr-desktop?style=flat&labelColor=555&color=007ec6" alt="Downloads" />
+        <img id="readme-shield-downloads-img" src="https://badgen.net/github/assets-dl/1undra/anime-sama-fr-desktop?style=flat&labelColor=555&color=007ec6" alt="Downloads" />
     </a>
     <a id="readme-shield-downloads-latest">
-        <img id="readme-shield-downloads-latest-img" src="https://img.shields.io/github/downloads/traxcs/anime-sama-fr-desktop/latest/total?cacheSeconds=3600" alt="Downloads@latest" />
+        <img id="readme-shield-downloads-latest-img" src="https://img.shields.io/github/downloads/1undra/anime-sama-fr-desktop/latest/total?cacheSeconds=3600" alt="Downloads@latest" />
     </a>
-    <a id="readme-shield-contributors" href="https://github.com/traxcs/anime-sama-fr-desktop/graphs/contributors">
-        <img id="readme-shield-contributors-img" src="https://badgen.net/github/contributors/traxcs/anime-sama-fr-desktop?style=flat&labelColor=555&color=007ec6" alt="Contributors" />
+    <a id="readme-shield-contributors" href="https://github.com/1undra/anime-sama-fr-desktop/graphs/contributors">
+        <img id="readme-shield-contributors-img" src="https://badgen.net/github/contributors/1undra/anime-sama-fr-desktop?style=flat&labelColor=555&color=007ec6" alt="Contributors" />
     </a>
-    <a id="readme-shield-open-issues" href="https://github.com/traxcs/anime-sama-fr-desktop/issues?q=is%3Aopen+is%3Aissue">
-        <img id="readme-shield-open-issues-img" src="https://img.shields.io/github/issues-raw/traxcs/anime-sama-fr-desktop?cacheSeconds=3600" alt="Open issues" />
+    <a id="readme-shield-open-issues" href="https://github.com/1undra/anime-sama-fr-desktop/issues?q=is%3Aopen+is%3Aissue">
+        <img id="readme-shield-open-issues-img" src="https://img.shields.io/github/issues-raw/1undra/anime-sama-fr-desktop?cacheSeconds=3600" alt="Open issues" />
     </a>
-    <a id="readme-shield-closed-issues" href="https://github.com/traxcs/anime-sama-fr-desktop/issues?q=is%3Aissue+is%3Aclosed">
-        <img id="readme-shield-closed-issues-img" src="https://badgen.net/github/closed-issues/traxcs/anime-sama-fr-desktop?style=flat&labelColor=555&color=007ec6&label=closed%20issues" alt="Closed issues" />
+    <a id="readme-shield-closed-issues" href="https://github.com/1undra/anime-sama-fr-desktop/issues?q=is%3Aissue+is%3Aclosed">
+        <img id="readme-shield-closed-issues-img" src="https://badgen.net/github/closed-issues/1undra/anime-sama-fr-desktop?style=flat&labelColor=555&color=007ec6&label=closed%20issues" alt="Closed issues" />
     </a>
-    <a id="readme-shield-open-pull-requests" href="https://github.com/traxcs/anime-sama-fr-desktop/pulls?q=is%3Aopen+is%3Apr">
-        <img id="readme-shield-open-pull-requests-img" src="https://badgen.net/github/open-prs/traxcs/anime-sama-fr-desktop?style=flat&labelColor=555&color=007ec6&label=open%20PRs" alt="Open pull requests" />
+    <a id="readme-shield-open-pull-requests" href="https://github.com/1undra/anime-sama-fr-desktop/pulls?q=is%3Aopen+is%3Apr">
+        <img id="readme-shield-open-pull-requests-img" src="https://badgen.net/github/open-prs/1undra/anime-sama-fr-desktop?style=flat&labelColor=555&color=007ec6&label=open%20PRs" alt="Open pull requests" />
     </a>
-    <a id="readme-shield-closed-pull-requests" href="https://github.com/traxcs/anime-sama-fr-desktop/pulls?q=is%3Apr+is%3Aclosed">
-        <img id="readme-shield-closed-pull-requests-img" src="https://badgen.net/github/closed-prs/traxcs/anime-sama-fr-desktop?style=flat&labelColor=555&color=007ec6&label=closed%20PRs" alt="Closed pull requests" />
+    <a id="readme-shield-closed-pull-requests" href="https://github.com/1undra/anime-sama-fr-desktop/pulls?q=is%3Apr+is%3Aclosed">
+        <img id="readme-shield-closed-pull-requests-img" src="https://badgen.net/github/closed-prs/1undra/anime-sama-fr-desktop?style=flat&labelColor=555&color=007ec6&label=closed%20PRs" alt="Closed pull requests" />
     </a>
     <a id="readme-shield-commit-activity-by-week">
-        <img id="readme-shield-commit-activity-by-week-img" src="https://img.shields.io/github/commit-activity/w/traxcs/anime-sama-fr-desktop?cacheSeconds=3600" alt="Commit activity by week" />
+        <img id="readme-shield-commit-activity-by-week-img" src="https://img.shields.io/github/commit-activity/w/1undra/anime-sama-fr-desktop?cacheSeconds=3600" alt="Commit activity by week" />
     </a>
     <a id="readme-shield-commit-activity-by-month">
-        <img id="readme-shield-commit-activity-by-month-img" src="https://img.shields.io/github/commit-activity/m/traxcs/anime-sama-fr-desktop?cacheSeconds=3600" alt="Commit activity by month" />
+        <img id="readme-shield-commit-activity-by-month-img" src="https://img.shields.io/github/commit-activity/m/1undra/anime-sama-fr-desktop?cacheSeconds=3600" alt="Commit activity by month" />
     </a>
     <a id="readme-shield-languages">
-        <img id="readme-shield-languages-img" src="https://img.shields.io/github/languages/count/traxcs/anime-sama-fr-desktop?cacheSeconds=3600" alt="Languages" />
+        <img id="readme-shield-languages-img" src="https://img.shields.io/github/languages/count/1undra/anime-sama-fr-desktop?cacheSeconds=3600" alt="Languages" />
     </a>
     <a id="readme-shield-top-language">
-        <img id="readme-shield-top-language-img" src="https://img.shields.io/github/languages/top/traxcs/anime-sama-fr-desktop?cacheSeconds=3600" alt="Top language" />
+        <img id="readme-shield-top-language-img" src="https://img.shields.io/github/languages/top/1undra/anime-sama-fr-desktop?cacheSeconds=3600" alt="Top language" />
     </a>
     <a id="readme-shield-license" href="./LICENSE">
-        <img id="readme-shield-license-img" src="https://img.shields.io/github/license/traxcs/anime-sama-fr-desktop?cacheSeconds=3600" alt="License" />
+        <img id="readme-shield-license-img" src="https://img.shields.io/github/license/1undra/anime-sama-fr-desktop?cacheSeconds=3600" alt="License" />
     </a>
     <a id="readme-shield-code-size">
-        <img id="readme-shield-code-size-img" src="https://img.shields.io/github/languages/code-size/traxcs/anime-sama-fr-desktop?cacheSeconds=3600" alt="Code size" />
+        <img id="readme-shield-code-size-img" src="https://img.shields.io/github/languages/code-size/1undra/anime-sama-fr-desktop?cacheSeconds=3600" alt="Code size" />
     </a>
     <a id="readme-shield-repo-size">
-        <img id="readme-shield-repo-size-img" src="https://img.shields.io/github/repo-size/traxcs/anime-sama-fr-desktop?cacheSeconds=3600" alt="Repo size" />
+        <img id="readme-shield-repo-size-img" src="https://img.shields.io/github/repo-size/1undra/anime-sama-fr-desktop?cacheSeconds=3600" alt="Repo size" />
     </a>
-    <a id="readme-shield-watchers" href="https://github.com/traxcs/anime-sama-fr-desktop/watchers">
+    <a id="readme-shield-watchers" href="https://github.com/1undra/anime-sama-fr-desktop/watchers">
         <img id="readme-shield-watchers-img" src="https://img.shields.io/badge/watchers-0-007ec6" alt="Watchers" />
     </a>
-    <a id="readme-shield-stars" href="https://github.com/traxcs/anime-sama-fr-desktop/stargazers">
-        <img id="readme-shield-stars-img" src="https://img.shields.io/github/stars/traxcs/anime-sama-fr-desktop?cacheSeconds=3600" alt="Stars" />
+    <a id="readme-shield-stars" href="https://github.com/1undra/anime-sama-fr-desktop/stargazers">
+        <img id="readme-shield-stars-img" src="https://img.shields.io/github/stars/1undra/anime-sama-fr-desktop?cacheSeconds=3600" alt="Stars" />
     </a>
-    <a id="readme-shield-forks" href="https://github.com/traxcs/anime-sama-fr-desktop/network/members">
-        <img id="readme-shield-forks-img" src="https://img.shields.io/github/forks/traxcs/anime-sama-fr-desktop?cacheSeconds=3600" alt="Forks" />
+    <a id="readme-shield-forks" href="https://github.com/1undra/anime-sama-fr-desktop/network/members">
+        <img id="readme-shield-forks-img" src="https://img.shields.io/github/forks/1undra/anime-sama-fr-desktop?cacheSeconds=3600" alt="Forks" />
     </a>
 </div>
 <a name="readme-body"></a>
