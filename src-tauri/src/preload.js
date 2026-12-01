@@ -1,5 +1,42 @@
 (() => {
     const adOverlaySelector = 'div[id^="uix_"]';
+    const playerFrame = window !== window.top || /uqload|voe|vidmoly|vmp4|senvid|dood|streamtape|mp4upload|mixdrop|filemoon|jwplayer|ansembed|vmpx|upvm/.test(location.hostname);
+    for (const [name, value] of [["alert", () => {}], ["confirm", () => false], ["prompt", () => null]]) {
+        let current = value;
+        Object.defineProperty(window, name, {
+            configurable: true,
+            get: () => current,
+            set: () => {}
+        });
+    }
+    if (playerFrame && window.__ANIME_SAMA_ADBLOCK__ !== false) {
+        let jw = window.jwplayer;
+        Object.defineProperty(window, "jwplayer", {
+            configurable: true,
+            get: () => jw,
+            set: value => {
+                if (typeof value !== "function") {
+                    jw = value;
+                    return;
+                }
+                jw = new Proxy(value, {
+                    apply(target, thisArg, args) {
+                        const player = Reflect.apply(target, thisArg, args);
+                        if (player && !player.__animeSamaNoAds) {
+                            player.__animeSamaNoAds = true;
+                            const disableAds = () => { player.playAd = () => undefined; };
+                            disableAds();
+                            if (typeof player.on === "function") {
+                                player.on("ready", disableAds);
+                                player.on("beforePlay", disableAds);
+                            }
+                        }
+                        return player;
+                    }
+                });
+            }
+        });
+    }
     const globalAdSelector = "#bannLeft,#bannRight,#bannBot,#squBot,.ad-container,.ad-label,.ad-content,.ad-unit,.ad-zone,.ad-banner,.adbox,.pub-btag,.pub-ordi,.pub-tel,.afs_ads,.ad-placement,[data-adcash-zone],[data-onclicka-zone],[data-pub-suivi],#vidmolyadblocktest,.jw-ads,.jwp-ad,ins.adsbygoogle,iframe[src*='/pub/']," + adOverlaySelector;
     const installGlobalAdStyle = () => {
         if (!document.head || document.documentElement == null) {
@@ -118,7 +155,6 @@
         }
     }, true);
 
-    const playerFrame = window !== window.top || /uqload|voe|vidmoly|vmp4|senvid|dood|streamtape|mp4upload|mixdrop|filemoon|jwplayer|ansembed|vmpx|upvm/.test(location.hostname);
     let playerActivated = false;
     if (playerFrame) {
         const activatePlayer = () => { playerActivated = true; };
