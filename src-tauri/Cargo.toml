@@ -1,6 +1,6 @@
 [package]
 name = "anime-sama"
-version = "1.0.23"
+version = "1.0.24"
 description = "The anime-sama.to desktop app!"
 authors = ["Tundra"]
 license = "MPL-2.0"

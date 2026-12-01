@@ -118,26 +118,18 @@
         }
     }, true);
 
-    if (/ansembed|vidmoly|jwplayer|vmpx|upvm/.test(location.hostname)) {
-        const clickResume = () => {
-            const button = document.getElementById("resume-yes") || document.querySelector(".resume-btn-new");
-            if (!button || button.dataset.animeSamaResume) return;
-            button.dataset.animeSamaResume = "1";
-            window.setTimeout(() => button.click(), 200);
-        };
-        const watchResume = () => {
-            if (document.documentElement == null) {
-                window.setTimeout(watchResume, 50);
-                return;
-            }
-            new MutationObserver(clickResume).observe(document.documentElement, { childList: true, subtree: true });
-            clickResume();
-            window.setInterval(clickResume, 500);
-        };
-        watchResume();
-    }
-
     const playerFrame = window !== window.top || /uqload|voe|vidmoly|vmp4|senvid|dood|streamtape|mp4upload|mixdrop|filemoon|jwplayer|ansembed|vmpx|upvm/.test(location.hostname);
+    let playerActivated = false;
+    if (playerFrame) {
+        const activatePlayer = () => { playerActivated = true; };
+        document.addEventListener("pointerdown", activatePlayer, true);
+        document.addEventListener("keydown", activatePlayer, true);
+        const nativePlay = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = function (...args) {
+            if (window.__ANIME_SAMA_ADBLOCK__ !== false && !playerActivated) return Promise.resolve();
+            return nativePlay.apply(this, args);
+        };
+    }
     if (window.__ANIME_SAMA_ADBLOCK__ !== false) {
         window.open = () => null;
         const frameHost = location.hostname;
@@ -153,6 +145,14 @@
                 }
             } catch (_) {}
         }, true);
+        const nativeAnchorClick = HTMLAnchorElement.prototype.click;
+        HTMLAnchorElement.prototype.click = function (...args) {
+            try {
+                const url = new URL(this.href, location.href);
+                if (url.hostname !== frameHost && !safeHostPattern.test(url.hostname)) return;
+            } catch (_) {}
+            return nativeAnchorClick.apply(this, args);
+        };
         const nativeSubmit = HTMLFormElement.prototype.submit;
         HTMLFormElement.prototype.submit = function () {
             try {

@@ -46,6 +46,14 @@ const CRITICAL: &[&str] = &[
     "amkdipsafdpo.in",
     "demandingoverdriveunthread.com",
     "czatal.com",
+    "zkuvfexwuong.in",
+    "ripiemarli.cyou",
+    "demidogblibesurtout.cyou",
+    "todditehexarch.com",
+    "gzugscxnxtmtw.website",
+    "rapidadexchange.com",
+    "smockeddesmoid.qpon",
+    "usrpubtrck.com",
     "pgo99.com",
     "autorepairworcester.com",
     "ouo.io",
@@ -242,6 +250,9 @@ fn is_allowed_host(host: &str) -> bool {
 
 fn is_critical_host(host: &str) -> bool {
     let host = host.trim_end_matches('.').to_ascii_lowercase();
+    if host.ends_with(".cyou") || host.ends_with(".qpon") {
+        return true;
+    }
     CRITICAL
         .iter()
         .any(|domain| host == *domain || host.ends_with(&format!(".{domain}")))
