@@ -45,6 +45,7 @@ const CRITICAL: &[&str] = &[
     "connatix.com",
     "amkdipsafdpo.in",
     "demandingoverdriveunthread.com",
+    "czatal.com",
     "pgo99.com",
     "autorepairworcester.com",
     "ouo.io",
