@@ -1,5 +1,6 @@
 (() => {
     const adOverlaySelector = 'div[id^="uix_"]';
+    const sideAdSelector = 'div[style*="z-index: 2147483647"][style*="position: fixed"][style*="right: 0"]';
     const playerFrame = window !== window.top || /uqload|voe|vidmoly|vmp4|senvid|dood|streamtape|mp4upload|mixdrop|filemoon|jwplayer|ansembed|vmpx|upvm/.test(location.hostname);
     for (const [name, value] of [["alert", () => {}], ["confirm", () => false], ["prompt", () => null]]) {
         let current = value;
@@ -37,7 +38,7 @@
             }
         });
     }
-    const globalAdSelector = "#bannLeft,#bannRight,#bannBot,#squBot,.ad-container,.ad-label,.ad-content,.ad-unit,.ad-zone,.ad-banner,.adbox,.pub-btag,.pub-ordi,.pub-tel,.afs_ads,.ad-placement,[data-adcash-zone],[data-onclicka-zone],[data-pub-suivi],#vidmolyadblocktest,.jw-ads,.jwp-ad,ins.adsbygoogle,iframe[src*='/pub/']," + adOverlaySelector;
+    const globalAdSelector = "#bannLeft,#bannRight,#bannBot,#squBot,.ad-container,.ad-label,.ad-content,.ad-unit,.ad-zone,.ad-banner,.adbox,.pub-btag,.pub-ordi,.pub-tel,.afs_ads,.ad-placement,[data-adcash-zone],[data-onclicka-zone],[data-pub-suivi],#vidmolyadblocktest,.jw-ads,.jwp-ad,ins.adsbygoogle,iframe[src*='/pub/']," + adOverlaySelector + "," + sideAdSelector;
     const installGlobalAdStyle = () => {
         if (!document.head || document.documentElement == null) {
             window.setTimeout(installGlobalAdStyle, 20);
@@ -122,6 +123,7 @@
     const removeAdNodes = () => {
         if (window.__ANIME_SAMA_ADBLOCK__ !== false) {
             document.querySelectorAll(adOverlaySelector).forEach(element => element.remove());
+            document.querySelectorAll(sideAdSelector).forEach(element => element.remove());
         }
         for (const element of document.querySelectorAll("iframe[src],script[src],img[src],a[href]")) {
             const target = element.src || element.href;
@@ -241,7 +243,7 @@
     const invoke = (command, args) => core.invoke(command, args).catch(() => undefined);
     const listen = (name, handler) => tauri.event.listen(name, handler).catch(() => undefined);
 
-    const adSelector = "#bannLeft,#bannRight,#bannBot,#squBot,.ad-container,.ad-label,.ad-content,.pub-btag,.pub-ordi,.pub-tel,[data-adcash-zone],[data-onclicka-zone],[data-pub-suivi],iframe[src*='/pub/']," + adOverlaySelector;
+    const adSelector = "#bannLeft,#bannRight,#bannBot,#squBot,.ad-container,.ad-label,.ad-content,.pub-btag,.pub-ordi,.pub-tel,[data-adcash-zone],[data-onclicka-zone],[data-pub-suivi],iframe[src*='/pub/']," + adOverlaySelector + "," + sideAdSelector;
     const adStyle = adSelector + "{display:none!important;visibility:hidden!important;width:0!important;height:0!important;overflow:hidden!important}";
     let adblockEnabled = window.__ANIME_SAMA_ADBLOCK__ !== false;
     let adblockObserver = null;

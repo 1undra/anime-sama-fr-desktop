@@ -76,7 +76,7 @@ dependencies = [
 
 [[package]]
 name = "anime-sama"
-version = "1.0.25"
+version = "1.0.26"
 dependencies = [
  "adblock",
  "serde",
