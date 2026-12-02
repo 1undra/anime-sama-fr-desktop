@@ -1,8 +1,8 @@
 {
     "$schema": "https://schema.tauri.app/config/2",
     "productName": "Anime Sama",
-    "version": "1.0.26",
-    "identifier": "com.anime-sama.desktop",
+    "version": "1.0.27",
+    "identifier": "to.anime-sama",
     "build": {
         "frontendDist": "../dist"
     },
@@ -28,8 +28,8 @@
         ],
         "copyright": "MPL-2.0 2026 Tundra",
         "category": "Entertainment",
-        "shortDescription": "The anime-sama.to desktop app!",
-        "longDescription": "The anime-sama.to desktop app!",
+        "shortDescription": "The anime-sama desktop app!",
+        "longDescription": "The anime-sama desktop app!",
         "windows": {
             "nsis": {
                 "installMode": "currentUser",

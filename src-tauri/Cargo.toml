@@ -1,8 +1,8 @@
 [package]
 name = "anime-sama"
-version = "1.0.26"
-description = "The anime-sama.to desktop app!"
-authors = ["Tundra"]
+version = "1.0.27"
+description = "The anime-sama desktop app!"
+authors = ["Trax"]
 license = "MPL-2.0"
 edition = "2021"
 rust-version = "1.77.2"
