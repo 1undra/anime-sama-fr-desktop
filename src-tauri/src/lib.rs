@@ -1028,6 +1028,9 @@ fn media_state(app: AppHandle, state: String) {
         let Some(watch) = watch.as_mut() else {
             return;
         };
+        if watch.playing == playing {
+            return;
+        }
         watch.playing = playing;
         watch.clone()
     };

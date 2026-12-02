@@ -407,9 +407,18 @@ body > #desktop-window-controls {position: fixed;top: 0;right: 0;height: 48px;z-
     const attachMedia = video => {
         if (!video || video.__animeSamaMedia) return;
         video.__animeSamaMedia = true;
-        video.addEventListener("play", () => invoke("media_state", { state: "playing" }));
-        video.addEventListener("pause", () => invoke("media_state", { state: "paused" }));
-        video.addEventListener("ended", () => invoke("media_state", { state: "paused" }));
+        video.addEventListener("playing", reportMedia);
+        video.addEventListener("pause", () => setTimeout(reportMedia, 400));
+        video.addEventListener("ended", () => setTimeout(reportMedia, 400));
+    };
+
+    const isMediaPlaying = () => Array.from(document.querySelectorAll("video")).some(item => !item.paused && !item.ended && item.readyState > 2);
+    let mediaPlaying = false;
+    const reportMedia = () => {
+        const playing = isMediaPlaying();
+        if (!playing && !mediaPlaying) return;
+        mediaPlaying = playing;
+        invoke("media_state", { state: playing ? "playing" : "paused" });
     };
 
     const scanMedia = () => {
@@ -429,7 +438,10 @@ body > #desktop-window-controls {position: fixed;top: 0;right: 0;height: 48px;z-
             childList: true,
             subtree: true
         });
-        setInterval(scanMedia, 2000);
+        setInterval(() => {
+            scanMedia();
+            if (isMediaPlaying()) reportMedia();
+        }, 2000);
         setInterval(() => {
             const video = Array.from(document.querySelectorAll("video")).find(item => isNaN(item.duration) == false && item.duration > 0 && item.paused == false);
             if (!video) return;
