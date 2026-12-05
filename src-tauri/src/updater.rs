@@ -60,6 +60,13 @@ fn check(app: &tauri::AppHandle) -> bool {
     true
 }
 
+#[cfg(windows)]
+const INSTALLER_EXTENSION: &str = ".exe";
+#[cfg(target_os = "macos")]
+const INSTALLER_EXTENSION: &str = ".dmg";
+#[cfg(not(any(windows, target_os = "macos")))]
+const INSTALLER_EXTENSION: &str = ".AppImage";
+
 fn latest_release() -> Result<Value, ()> {
     let url = format!("https://api.github.com/repos/{REPO}/releases/latest");
     let response = ureq::get(&url)
@@ -82,14 +89,12 @@ fn installer_url(release: &Value) -> Option<String> {
                 .as_str()
                 .zip(asset.get("browser_download_url")?.as_str())
         })
-        .find(|(name, _)| {
-            name.ends_with(".exe") && !name.ends_with(".blockmap") && !name.ends_with(".sig")
-        })
+        .find(|(name, _)| name.ends_with(INSTALLER_EXTENSION))
         .map(|(_, url)| url.to_string())
 }
 
 fn download(url: &str) -> Option<std::path::PathBuf> {
-    let path = std::env::temp_dir().join("anime-sama-update.exe");
+    let path = std::env::temp_dir().join(format!("anime-sama-update{INSTALLER_EXTENSION}"));
     let response = ureq::get(url)
         .set("User-Agent", "Anime-Sama-Desktop")
         .timeout(Duration::from_secs(60))
@@ -129,7 +134,14 @@ fn install_and_exit(app: &tauri::AppHandle, path: &std::path::Path) {
     app.exit(0);
 }
 
-#[cfg(not(windows))]
+/// macOS: open the downloaded disk image so the user can drag the new version into Applications.
+#[cfg(target_os = "macos")]
+fn install_and_exit(app: &tauri::AppHandle, path: &std::path::Path) {
+    let _ = std::process::Command::new("open").arg(path).spawn();
+    app.exit(0);
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 fn install_and_exit(app: &tauri::AppHandle, _path: &std::path::Path) {
     app.exit(0);
 }

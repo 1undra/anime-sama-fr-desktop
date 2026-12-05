@@ -62,6 +62,26 @@ pub fn is_internal(url: &Url) -> bool {
     false
 }
 
+/// Windows only asks about the main frame, but macOS (WKWebView) also asks about every
+/// iframe: the video players live on other hosts, so they must be let through there.
+/// The main frame is kept on the site by `leave_external_page` instead.
+pub fn allow_navigation(url: &Url) -> bool {
+    if cfg!(target_os = "macos") {
+        return is_internal(url) || matches!(url.scheme(), "http" | "https" | "about" | "blob");
+    }
+    is_internal(url)
+}
+
+pub fn leave_external_page(window: &WebviewWindow, url: &Url) {
+    if !cfg!(target_os = "macos") || is_internal(url) || url.scheme() == "about" {
+        return;
+    }
+    let _ = window.eval(&format!(
+        "if (history.length > 1) history.back(); else location.replace({});",
+        json!(BASE_URL)
+    ));
+}
+
 pub fn apply_style(window: &WebviewWindow) {
     let css = format!(
         "body {{padding-top: {height}px;}} nav.asn-navbar {{position: fixed;top: 0;left: 0;right: 0;-webkit-app-region: drag;padding-right: 0;}} nav.asn-navbar a, nav.asn-navbar button, nav.asn-navbar input, nav.asn-navbar select, nav.asn-navbar textarea, nav.asn-navbar [role=\"button\"], #desktop-window-controls {{-webkit-app-region: no-drag;}} html.anime-sama-media-playing #desktop-window-controls {{display:none!important}} ::-webkit-scrollbar {{display: none;}} div ::-webkit-scrollbar {{display: block;}}",
@@ -76,6 +96,11 @@ pub fn apply_style(window: &WebviewWindow) {
 }
 
 pub fn inject_window_controls(window: &WebviewWindow) {
+    // macOS uses the native traffic lights; the preload only makes room for them.
+    if cfg!(target_os = "macos") {
+        let _ = window.eval("(() => {if (!document.head || document.getElementById('anime-sama-mac-style')) return;const style = document.createElement('style');style.id = 'anime-sama-mac-style';style.textContent = 'nav.asn-navbar{padding-left:88px!important}';document.head.appendChild(style);const nav = document.querySelector('nav.asn-navbar');if (nav) nav.setAttribute('data-tauri-drag-region', '');})();");
+        return;
+    }
     let script = r##"(() => {
         if (!document.head) return;
         const hide = document.getElementById('anime-sama-controls-hide') || document.createElement('style');

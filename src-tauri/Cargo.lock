@@ -79,6 +79,7 @@ name = "anime-sama"
 version = "1.0.27"
 dependencies = [
  "adblock",
+ "objc2-app-kit",
  "serde",
  "serde_json",
  "sys-locale",

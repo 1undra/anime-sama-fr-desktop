@@ -233,10 +233,58 @@
         window.setTimeout(skipAdBreak, 1000);
     }
 
+    if (window !== window.top) {
+        const mediaPlaying = video => !video.paused && !video.ended && video.readyState > 1;
+        let lastFramePlaying = false;
+        const postFrameMedia = force => {
+            const videos = Array.from(document.querySelectorAll("video"));
+            if (!videos.length && !lastFramePlaying) return;
+            const video = videos.find(mediaPlaying) || videos.find(item => item.duration > 0) || null;
+            const playing = !!video && mediaPlaying(video);
+            if (!force && !playing && !lastFramePlaying) return;
+            lastFramePlaying = playing;
+            try {
+                window.top.postMessage({
+                    __animeSamaMedia: true,
+                    playing,
+                    current: video ? video.currentTime : 0,
+                    duration: video && isFinite(video.duration) ? video.duration : 0
+                }, "*");
+            } catch (_) {}
+        };
+        const watchedFrameVideos = new WeakSet();
+        const attachFrameVideos = () => {
+            document.querySelectorAll("video").forEach(video => {
+                if (watchedFrameVideos.has(video)) return;
+                watchedFrameVideos.add(video);
+                for (const name of ["playing", "play", "pause", "ended", "seeked"]) {
+                    video.addEventListener(name, () => setTimeout(() => postFrameMedia(true), name == "pause" || name == "ended" ? 400 : 0));
+                }
+            });
+        };
+        window.setInterval(() => {
+            attachFrameVideos();
+            postFrameMedia(false);
+        }, 2000);
+        window.addEventListener("pagehide", () => {
+            if (!lastFramePlaying) return;
+            try {
+                window.top.postMessage({ __animeSamaMedia: true, playing: false, current: 0, duration: 0 }, "*");
+            } catch (_) {}
+        });
+    }
+
+    const isMac = /Mac/i.test(navigator.platform || navigator.userAgent);
+
     const start = tauri => {
     document.addEventListener("contextmenu", event => event.preventDefault(), true);
     window.addEventListener("keydown", event => {
         if (event.key == "F12" || (event.ctrlKey && event.shiftKey && ["I", "J", "C"].includes(event.key.toUpperCase()))) event.preventDefault();
+        if (isMac && window === window.top && event.metaKey && !event.shiftKey && !event.altKey && (event.key == "[" || event.key == "]")) {
+            event.preventDefault();
+            if (event.key == "[") history.back();
+            else history.forward();
+        }
     }, true);
 
     const core = tauri.core || tauri;
@@ -346,6 +394,19 @@ body > #desktop-window-controls {position: fixed;top: 0;right: 0;height: 48px;z-
 
     const setWindowControls = () => {
         if (window !== window.top) return false;
+        if (isMac) {
+            if (!document.head) return false;
+            if (!document.getElementById("anime-sama-mac-style")) {
+                const style = document.createElement("style");
+                style.id = "anime-sama-mac-style";
+                style.textContent = "nav.asn-navbar{padding-left:88px!important}";
+                document.head.appendChild(style);
+            }
+            const nav = document.querySelector("nav.asn-navbar");
+            if (!nav) return false;
+            nav.setAttribute("data-tauri-drag-region", "");
+            return true;
+        }
         if (document.getElementById("desktop-window-controls")) return true;
         if (!document.head || !document.body) return false;
         const style = document.createElement("style");
@@ -412,13 +473,36 @@ body > #desktop-window-controls {position: fixed;top: 0;right: 0;height: 48px;z-
         video.addEventListener("ended", () => setTimeout(reportMedia, 400));
     };
 
-    const isMediaPlaying = () => Array.from(document.querySelectorAll("video")).some(item => !item.paused && !item.ended && item.readyState > 2);
+    const frameMedia = new Map();
+    const liveFrameMedia = () => {
+        const now = Date.now();
+        for (const [source, entry] of frameMedia) {
+            if (now - entry.at > 6000 || source.closed) frameMedia.delete(source);
+        }
+        return Array.from(frameMedia.values());
+    };
+    const isMediaPlaying = () => Array.from(document.querySelectorAll("video")).some(item => !item.paused && !item.ended && item.readyState > 1) || liveFrameMedia().some(entry => entry.playing);
+    if (window === window.top) {
+        window.addEventListener("message", event => {
+            const data = event.data;
+            if (!data || data.__animeSamaMedia !== true || !event.source) return;
+            frameMedia.set(event.source, {
+                playing: data.playing === true,
+                current: Number(data.current) || 0,
+                duration: Number(data.duration) || 0,
+                at: Date.now()
+            });
+            reportMedia();
+        });
+    }
     let mediaPlaying = false;
     const reportMedia = () => {
         const playing = isMediaPlaying();
         if (!playing && !mediaPlaying) return;
+        const started = playing && !mediaPlaying;
         mediaPlaying = playing;
         invoke("media_state", { state: playing ? "playing" : "paused" });
+        if (started) sendProgress();
     };
 
     const scanMedia = () => {
@@ -440,16 +524,19 @@ body > #desktop-window-controls {position: fixed;top: 0;right: 0;height: 48px;z-
         });
         setInterval(() => {
             scanMedia();
-            if (isMediaPlaying()) reportMedia();
+            reportMedia();
         }, 2000);
-        setInterval(() => {
-            const video = Array.from(document.querySelectorAll("video")).find(item => isNaN(item.duration) == false && item.duration > 0 && item.paused == false);
-            if (!video) return;
-            invoke("video_progress", {
-                current: video.currentTime,
-                duration: video.duration
-            });
-        }, 15000);
+        setInterval(sendProgress, 15000);
+    };
+
+    const sendProgress = () => {
+        const video = Array.from(document.querySelectorAll("video")).find(item => isNaN(item.duration) == false && item.duration > 0 && item.paused == false)
+            || liveFrameMedia().map(entry => ({ currentTime: entry.current, duration: entry.duration, playing: entry.playing })).find(entry => entry.playing && entry.duration > 0);
+        if (!video) return;
+        invoke("video_progress", {
+            current: video.currentTime,
+            duration: video.duration
+        });
     };
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -707,9 +794,12 @@ body > #desktop-window-controls {position: fixed;top: 0;right: 0;height: 48px;z-
     };
     };
 
+    let tauriAttempts = 0;
     const waitForTauri = () => {
         const tauri = window.__TAURI__;
         if (!tauri) {
+            // Cross-origin player frames never get the Tauri API: stop polling after a while.
+            if (window !== window.top && ++tauriAttempts > 500) return;
             window.setTimeout(waitForTauri, 20);
             return;
         }

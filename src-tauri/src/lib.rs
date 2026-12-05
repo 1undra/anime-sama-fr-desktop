@@ -4,6 +4,8 @@ mod audio;
 mod discord;
 #[cfg(windows)]
 mod identity;
+#[cfg(target_os = "macos")]
+mod macos;
 mod menu;
 mod navigation;
 mod profile;
@@ -24,6 +26,7 @@ use tauri::{
 use tauri_plugin_autostart::ManagerExt as AutostartExt;
 use tauri_plugin_deep_link::DeepLinkExt;
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
+#[cfg(not(target_os = "macos"))]
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 use url::Url;
 
@@ -40,6 +43,8 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const DISCORD_CLIENT_ID: &str = "1560680963674214461";
 
 const PRELOAD: &str = include_str!("preload.js");
+#[cfg(target_os = "macos")]
+const MAC_USER_AGENT: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
 
 pub struct Paths {
     pub settings: PathBuf,
@@ -1209,18 +1214,32 @@ pub fn run() {
                 "window.__ANIME_SAMA_ADBLOCK__ = {};window.__ANIME_SAMA_AD_DOMAINS__ = {};",
                 settings.adblock, ad_domains
             );
-            let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(start_url))
+            let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(start_url))
                 .title("Anime Sama")
                 .devtools(false)
-                .additional_browser_args("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required")
                 .inner_size(width as f64, height as f64)
                 .min_inner_size(640.0, 480.0)
-                .decorations(false)
                 .visible(false)
-                .fullscreen(settings.start_full_screen)
-                .initialization_script(&adblock_script)
-                .initialization_script(PRELOAD)
-                .on_navigation(move |url| navigation::is_internal(url))
+                .fullscreen(settings.start_full_screen);
+            #[cfg(windows)]
+            let builder = builder
+                .additional_browser_args("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required")
+                .decorations(false);
+            // macOS: keep the native traffic lights, drawn over the site's navbar.
+            #[cfg(target_os = "macos")]
+            let builder = builder
+                .decorations(true)
+                .title_bar_style(tauri::TitleBarStyle::Overlay)
+                .hidden_title(true)
+                // WKWebView's default UA has no "Safari" token, so players (JW Player…) don't use
+                // the native HLS support and fall back to hls.js, which breaks inside WKWebView.
+                .user_agent(MAC_USER_AGENT);
+            #[cfg(not(any(windows, target_os = "macos")))]
+            let builder = builder.decorations(false);
+            let window = builder
+                .initialization_script_for_all_frames(&adblock_script)
+                .initialization_script_for_all_frames(PRELOAD)
+                .on_navigation(move |url| navigation::allow_navigation(url))
                 .on_new_window(move |url, _features| {
                     if navigation::is_internal(&url) {
                         if let Some(window) = new_window_app.get_webview_window("main") {
@@ -1246,8 +1265,11 @@ pub fn run() {
                             let _ = window.show();
                             let _ = window.set_focus();
                         }
+                        #[cfg(target_os = "macos")]
+                        macos::place_traffic_lights(&window);
                     } else {
                         disable_webview_ui(&window);
+                        navigation::leave_external_page(&window, payload.url());
                     }
                 })
                 .on_document_title_changed(move |window, title| {
@@ -1267,6 +1289,7 @@ pub fn run() {
                 adblock::inject_frame_styles(&window);
             }
 
+            #[cfg(windows)]
             if let Ok(scale) = window.scale_factor() {
                 let _ = window.set_zoom(1.0 / scale);
             }
@@ -1293,6 +1316,9 @@ pub fn run() {
 
             sync_autostart(app.handle());
 
+            // macOS: Cmd+Shift+Z is the system-wide Redo, so history uses Cmd+[ / Cmd+] in the page instead.
+            #[cfg(not(target_os = "macos"))]
+            {
             let back_app = app.handle().clone();
             let _ = app.global_shortcut().on_shortcut(
                 "CommandOrControl+Shift+Z",
@@ -1319,6 +1345,7 @@ pub fn run() {
                     }
                 },
             );
+            }
 
             #[cfg(any(windows, target_os = "linux"))]
             {
@@ -1377,6 +1404,8 @@ pub fn run() {
                 WindowEvent::Resized(_) => {
                     if window.label() == "main" {
                         if let Some(webview) = app.get_webview_window("main") {
+                            #[cfg(target_os = "macos")]
+                            macos::place_traffic_lights(&webview);
                             save_window_size(app, &webview, false);
                         }
                     }
@@ -1384,6 +1413,18 @@ pub fn run() {
                 _ => {}
             }
         })
-        .run(tauri::generate_context!())
-        .expect("error while running Anime Sama");
+        .build(tauri::generate_context!())
+        .expect("error while building Anime Sama")
+        .run(|app, event| {
+            // macOS: clicking the Dock icon brings back a window hidden to the tray.
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen { .. } = event {
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.show();
+                    let _ = window.set_focus();
+                }
+            }
+            #[cfg(not(target_os = "macos"))]
+            let _ = (app, event);
+        });
 }

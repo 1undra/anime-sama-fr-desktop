@@ -18,18 +18,19 @@
     },
     "bundle": {
         "active": true,
-        "targets": [
-            "nsis",
-            "msi"
-        ],
+        "targets": "all",
         "icon": [
             "icons/icon.png",
+            "icons/icon.icns",
             "icons/icon.ico"
         ],
         "copyright": "MPL-2.0 2026 Tundra",
         "category": "Entertainment",
         "shortDescription": "The anime-sama desktop app!",
         "longDescription": "The anime-sama desktop app!",
+        "macOS": {
+            "minimumSystemVersion": "10.15"
+        },
         "windows": {
             "nsis": {
                 "installMode": "currentUser",

@@ -1,5 +1,8 @@
 use serde_json::{json, Map, Value};
+#[cfg(windows)]
 use std::fs::{File, OpenOptions};
+#[cfg(unix)]
+use std::io::Read;
 use std::io::Write;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -75,18 +78,66 @@ fn run(client_id: String, pid: u32, rx: Receiver<Command>) {
     }
 }
 
+#[cfg(windows)]
+type Stream = File;
+#[cfg(unix)]
+type Stream = std::os::unix::net::UnixStream;
+
+#[cfg(windows)]
+fn connect(pipe: u32) -> Option<Stream> {
+    OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(format!(r"\\.\pipe\discord-ipc-{pipe}"))
+        .ok()
+}
+
+#[cfg(unix)]
+fn connect(pipe: u32) -> Option<Stream> {
+    use std::path::PathBuf;
+    let mut bases: Vec<PathBuf> = ["XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP"]
+        .iter()
+        .filter_map(|name| std::env::var_os(name).map(PathBuf::from))
+        .collect();
+    bases.push(PathBuf::from("/tmp"));
+    let suffixes = [
+        "",
+        "app/com.discordapp.Discord",
+        "snap.discord",
+        ".flatpak/com.discordapp.Discord/xdg-run",
+    ];
+    for base in &bases {
+        for suffix in suffixes {
+            let path = base.join(suffix).join(format!("discord-ipc-{pipe}"));
+            if let Ok(stream) = Stream::connect(&path) {
+                let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
+                return Some(stream);
+            }
+        }
+    }
+    None
+}
+
 struct Connection {
-    file: File,
+    stream: Stream,
 }
 
 impl Connection {
     fn open(client_id: &str) -> Option<Self> {
         for pipe in 0..10 {
-            let path = format!(r"\\.\pipe\discord-ipc-{pipe}");
-            let Ok(file) = OpenOptions::new().read(true).write(true).open(path) else {
+            let Some(stream) = connect(pipe) else {
                 continue;
             };
-            let mut connection = Self { file };
+            // Discord answers every frame: drain the replies so the socket buffer never fills up.
+            // (Not on Windows: a synchronous pipe would block writes while a read is pending.)
+            #[cfg(unix)]
+            if let Ok(mut reader) = stream.try_clone() {
+                std::thread::spawn(move || {
+                    let mut buffer = [0u8; 4096];
+                    while matches!(reader.read(&mut buffer), Ok(read) if read > 0) {}
+                });
+            }
+            let mut connection = Self { stream };
             let handshake = json!({ "v": 1, "client_id": client_id });
             if connection.send_frame(0, &handshake).is_ok() {
                 return Some(connection);
@@ -113,7 +164,7 @@ impl Connection {
         packet.extend_from_slice(&opcode.to_le_bytes());
         packet.extend_from_slice(&(text.len() as u32).to_le_bytes());
         packet.extend_from_slice(text.as_bytes());
-        self.file.write_all(&packet).map_err(|_| ())
+        self.stream.write_all(&packet).map_err(|_| ())
     }
 }
 
