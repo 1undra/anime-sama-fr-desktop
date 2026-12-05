@@ -1,13 +1,9 @@
-//! macOS-only window tweaks.
 
 use objc2_app_kit::{NSWindow, NSWindowButton};
 use tauri::WebviewWindow;
 
-/// Top-left position of the traffic lights, in points: centred on the site's 64px navbar.
 const TRAFFIC_LIGHTS: (f64, f64) = (20.0, 26.0);
 
-/// Moves the close / minimise / zoom buttons down into the navbar.
-/// AppKit puts them back at the top on every resize, so this is called again on each one.
 pub fn place_traffic_lights(window: &WebviewWindow) {
     if window.is_fullscreen().unwrap_or(false) {
         return;

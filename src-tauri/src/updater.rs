@@ -134,7 +134,6 @@ fn install_and_exit(app: &tauri::AppHandle, path: &std::path::Path) {
     app.exit(0);
 }
 
-/// macOS: open the downloaded disk image so the user can drag the new version into Applications.
 #[cfg(target_os = "macos")]
 fn install_and_exit(app: &tauri::AppHandle, path: &std::path::Path) {
     let _ = std::process::Command::new("open").arg(path).spawn();

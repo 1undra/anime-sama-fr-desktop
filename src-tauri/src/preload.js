@@ -798,7 +798,6 @@ body > #desktop-window-controls {position: fixed;top: 0;right: 0;height: 48px;z-
     const waitForTauri = () => {
         const tauri = window.__TAURI__;
         if (!tauri) {
-            // Cross-origin player frames never get the Tauri API: stop polling after a while.
             if (window !== window.top && ++tauriAttempts > 500) return;
             window.setTimeout(waitForTauri, 20);
             return;

@@ -128,8 +128,6 @@ impl Connection {
             let Some(stream) = connect(pipe) else {
                 continue;
             };
-            // Discord answers every frame: drain the replies so the socket buffer never fills up.
-            // (Not on Windows: a synchronous pipe would block writes while a read is pending.)
             #[cfg(unix)]
             if let Ok(mut reader) = stream.try_clone() {
                 std::thread::spawn(move || {

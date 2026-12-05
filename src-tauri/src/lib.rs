@@ -1225,14 +1225,11 @@ pub fn run() {
             let builder = builder
                 .additional_browser_args("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required")
                 .decorations(false);
-            // macOS: keep the native traffic lights, drawn over the site's navbar.
             #[cfg(target_os = "macos")]
             let builder = builder
                 .decorations(true)
                 .title_bar_style(tauri::TitleBarStyle::Overlay)
                 .hidden_title(true)
-                // WKWebView's default UA has no "Safari" token, so players (JW Player…) don't use
-                // the native HLS support and fall back to hls.js, which breaks inside WKWebView.
                 .user_agent(MAC_USER_AGENT);
             #[cfg(not(any(windows, target_os = "macos")))]
             let builder = builder.decorations(false);
@@ -1316,7 +1313,6 @@ pub fn run() {
 
             sync_autostart(app.handle());
 
-            // macOS: Cmd+Shift+Z is the system-wide Redo, so history uses Cmd+[ / Cmd+] in the page instead.
             #[cfg(not(target_os = "macos"))]
             {
             let back_app = app.handle().clone();
@@ -1416,7 +1412,6 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("error while building Anime Sama")
         .run(|app, event| {
-            // macOS: clicking the Dock icon brings back a window hidden to the tray.
             #[cfg(target_os = "macos")]
             if let tauri::RunEvent::Reopen { .. } = event {
                 if let Some(window) = app.get_webview_window("main") {
