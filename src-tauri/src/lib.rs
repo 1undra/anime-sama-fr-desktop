@@ -28,6 +28,7 @@ use tauri_plugin_deep_link::DeepLinkExt;
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 #[cfg(not(target_os = "macos"))]
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+use tauri_plugin_opener::OpenerExt;
 use url::Url;
 
 use discord::{Activity, Discord};
@@ -755,8 +756,21 @@ fn window_home(app: AppHandle) {
 }
 
 #[tauri::command]
-fn window_state(window: WebviewWindow) -> bool {
-    window.is_maximized().unwrap_or(false)
+fn open_external(app: AppHandle, url: String) {
+    let Ok(url) = Url::parse(&url) else {
+        return;
+    };
+    if matches!(url.scheme(), "http" | "https") && !navigation::is_internal(&url) {
+        let _ = app.opener().open_url(url.as_str(), None::<&str>);
+    }
+}
+
+#[tauri::command]
+fn video_fullscreen(window: WebviewWindow, fullscreen: bool) {
+    #[cfg(target_os = "macos")]
+    macos::set_video_fullscreen(&window, fullscreen);
+    #[cfg(not(target_os = "macos"))]
+    let _ = window.set_fullscreen(fullscreen);
 }
 
 #[tauri::command]
@@ -1099,7 +1113,8 @@ pub fn run() {
             window_maximize,
             window_close,
             window_home,
-            window_state,
+            video_fullscreen,
+            open_external,
             delete_all_history,
             delete_all_watchlist,
             delete_all_favorite,

@@ -1,6 +1,8 @@
 use adblock::engine::Engine;
 use adblock::lists::{FilterSet, ParseOptions};
+#[cfg(windows)]
 use adblock::request::Request;
+#[cfg(windows)]
 use serde_json::Value;
 use std::collections::BTreeSet;
 use std::fs;
@@ -8,6 +10,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock, RwLock};
 use std::time::{Duration, SystemTime};
+#[cfg(windows)]
 use url::Url;
 
 const LISTS: &[&str] = &[
@@ -77,6 +80,7 @@ const CRITICAL: &[&str] = &[
     "adservice.google.com",
 ];
 
+#[cfg(windows)]
 const WHITELIST: &[&str] = &[
     "anime-sama.to",
     "tauri.localhost",
@@ -106,6 +110,7 @@ const CACHE_FILE: &str = "adblock-engine-v1.txt";
 
 static ENGINE: OnceLock<Arc<RwLock<Option<Engine>>>> = OnceLock::new();
 static ENABLED: AtomicBool = AtomicBool::new(true);
+#[cfg(windows)]
 static INTERCEPT_READY: AtomicBool = AtomicBool::new(false);
 
 fn engine_slot() -> &'static Arc<RwLock<Option<Engine>>> {
@@ -243,11 +248,13 @@ fn is_fresh(path: &Path) -> bool {
         .unwrap_or(false)
 }
 
+#[cfg(windows)]
 fn is_allowed_host(host: &str) -> bool {
     let host = host.trim_end_matches('.').to_ascii_lowercase();
     WHITELIST.iter().any(|allowed| host == *allowed || host.ends_with(&format!(".{allowed}")))
 }
 
+#[cfg(windows)]
 fn is_critical_host(host: &str) -> bool {
     let host = host.trim_end_matches('.').to_ascii_lowercase();
     if host.ends_with(".cyou") || host.ends_with(".qpon") {
@@ -258,6 +265,7 @@ fn is_critical_host(host: &str) -> bool {
         .any(|domain| host == *domain || host.ends_with(&format!(".{domain}")))
 }
 
+#[cfg(windows)]
 fn should_block(params: &Value, engine: &Arc<RwLock<Option<Engine>>>) -> bool {
     let Some(request) = params.get("request") else {
         return false;

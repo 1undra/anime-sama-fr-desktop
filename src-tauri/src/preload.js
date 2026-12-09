@@ -172,6 +172,8 @@
         window.open = () => null;
         const frameHost = location.hostname;
         document.addEventListener("click", event => {
+            // The site's own external links (Discord…) are opened in the browser by start().
+            if (window === window.top) return;
             const anchor = event.target && event.target.closest && event.target.closest("a[href]");
             if (!anchor) return;
             try {
@@ -276,6 +278,128 @@
 
     const isMac = /Mac/i.test(navigator.platform || navigator.userAgent);
 
+    if (isMac && !window.__animeSamaFullscreen) {
+        // WebKit's element fullscreen opens a separate window on macOS. Emulate the
+        // Fullscreen API in every frame and put the main window in native fullscreen instead.
+        window.__animeSamaFullscreen = true;
+        const attr = "data-anime-sama-fullscreen";
+        const isTop = window === window.top;
+        let current = null;
+
+        const installStyle = () => {
+            if (!document.head) {
+                window.setTimeout(installStyle, 20);
+                return;
+            }
+            if (document.getElementById("anime-sama-fullscreen-style")) return;
+            const style = document.createElement("style");
+            style.id = "anime-sama-fullscreen-style";
+            style.textContent = `[${attr}]{position:fixed!important;inset:0!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;transform:none!important;z-index:2147483647!important;background:#000!important;object-fit:contain}html[${attr}-root],html[${attr}-root] body{overflow:hidden!important}html[${attr}-root] body{visibility:hidden!important}[${attr}],[${attr}] *{visibility:visible!important}[${attr}-parent]{z-index:2147483647!important;transform:none!important;filter:none!important;contain:none!important;will-change:auto!important;clip-path:none!important;overflow:visible!important}`;
+            document.head.appendChild(style);
+        };
+        installStyle();
+
+        const setWindowFullscreen = active => {
+            const tauri = window.__TAURI__;
+            const core = tauri && (tauri.core || tauri);
+            if (!core || typeof core.invoke != "function") return;
+            core.invoke("video_fullscreen", { fullscreen: active }).catch(() => undefined);
+        };
+
+        const fire = target => {
+            for (const name of ["fullscreenchange", "webkitfullscreenchange"]) {
+                const event = new Event(name, { bubbles: true, composed: true });
+                if (target && target.isConnected) target.dispatchEvent(event);
+                else document.dispatchEvent(event);
+            }
+        };
+        const notifyParent = active => {
+            if (isTop) setWindowFullscreen(active);
+            else {
+                try { window.parent.postMessage({ __animeSamaFullscreen: true, active }, "*"); } catch (_) {}
+            }
+        };
+        const childFrame = element => element && element.tagName == "IFRAME" ? element.contentWindow : null;
+
+        const clearParents = () => document.querySelectorAll(`[${attr}-parent]`).forEach(item => item.removeAttribute(attr + "-parent"));
+        const enter = element => {
+            if (!(element instanceof Element)) return Promise.reject(new TypeError("Not an element"));
+            if (current === element) return Promise.resolve();
+            if (current) current.removeAttribute(attr);
+            clearParents();
+            current = element;
+            element.setAttribute(attr, "");
+            for (let parent = element.parentElement; parent && parent !== document.body && parent !== document.documentElement; parent = parent.parentElement) parent.setAttribute(attr + "-parent", "");
+            document.documentElement.setAttribute(attr + "-root", "");
+            fire(element);
+            notifyParent(true);
+            return Promise.resolve();
+        };
+        const exit = (fromParent = false) => {
+            const element = current;
+            if (!element) return Promise.resolve();
+            current = null;
+            element.removeAttribute(attr);
+            clearParents();
+            document.documentElement.removeAttribute(attr + "-root");
+            const child = childFrame(element);
+            if (child) {
+                try { child.postMessage({ __animeSamaFullscreenExit: true }, "*"); } catch (_) {}
+            }
+            fire(element);
+            if (!fromParent) notifyParent(false);
+            return Promise.resolve();
+        };
+
+        const define = (target, name, value) => {
+            try { Object.defineProperty(target, name, { configurable: true, writable: true, value }); } catch (_) {}
+        };
+        const getter = (target, name, get) => {
+            try { Object.defineProperty(target, name, { configurable: true, get }); } catch (_) {}
+        };
+        for (const name of ["requestFullscreen", "webkitRequestFullscreen", "webkitRequestFullScreen"]) {
+            define(Element.prototype, name, function () { return enter(this); });
+        }
+        define(HTMLVideoElement.prototype, "webkitEnterFullscreen", function () { enter(this); });
+        define(HTMLVideoElement.prototype, "webkitEnterFullScreen", function () { enter(this); });
+        define(HTMLVideoElement.prototype, "webkitExitFullscreen", function () { exit(); });
+        define(HTMLVideoElement.prototype, "webkitExitFullScreen", function () { exit(); });
+        getter(HTMLVideoElement.prototype, "webkitSupportsFullscreen", () => true);
+        getter(HTMLVideoElement.prototype, "webkitDisplayingFullscreen", function () { return current === this; });
+        for (const name of ["exitFullscreen", "webkitExitFullscreen", "webkitCancelFullScreen"]) {
+            define(Document.prototype, name, () => exit());
+        }
+        for (const name of ["fullscreenElement", "webkitFullscreenElement", "webkitCurrentFullScreenElement"]) {
+            getter(Document.prototype, name, () => current);
+        }
+        for (const name of ["fullscreen", "webkitIsFullScreen"]) {
+            getter(Document.prototype, name, () => !!current);
+        }
+        for (const name of ["fullscreenEnabled", "webkitFullscreenEnabled", "webkitFullScreenKeyboardInputAllowed"]) {
+            getter(Document.prototype, name, () => true);
+        }
+
+        window.addEventListener("message", event => {
+            const data = event.data;
+            if (!data || !event.source) return;
+            if (data.__animeSamaFullscreenExit === true && event.source === window.parent) {
+                exit(true);
+                return;
+            }
+            if (data.__animeSamaFullscreen !== true) return;
+            const frame = Array.from(document.querySelectorAll("iframe")).find(item => item.contentWindow === event.source);
+            if (!frame) return;
+            if (data.active === true) enter(frame);
+            else if (current === frame) exit();
+        });
+        window.addEventListener("keydown", event => {
+            if (event.key == "Escape" && current) {
+                event.preventDefault();
+                exit();
+            }
+        }, true);
+    }
+
     const start = tauri => {
     document.addEventListener("contextmenu", event => event.preventDefault(), true);
     window.addEventListener("keydown", event => {
@@ -289,6 +413,25 @@
 
     const core = tauri.core || tauri;
     const invoke = (command, args) => core.invoke(command, args).catch(() => undefined);
+
+    if (window === window.top) {
+        // Links to other sites open in the default browser instead of being dropped.
+        document.addEventListener("click", event => {
+            if (!event.isTrusted || event.defaultPrevented || event.button !== 0) return;
+            const anchor = event.target && event.target.closest && event.target.closest("a[href]");
+            if (!anchor) return;
+            let url;
+            try {
+                url = new URL(anchor.href, location.href);
+            } catch (_) {
+                return;
+            }
+            if (!/^https?:$/.test(url.protocol) || url.hostname === location.hostname || url.hostname.endsWith("." + location.hostname)) return;
+            event.preventDefault();
+            event.stopPropagation();
+            invoke("open_external", { url: url.href });
+        }, true);
+    }
     const listen = (name, handler) => tauri.event.listen(name, handler).catch(() => undefined);
 
     const adSelector = "#bannLeft,#bannRight,#bannBot,#squBot,.ad-container,.ad-label,.ad-content,.pub-btag,.pub-ordi,.pub-tel,[data-adcash-zone],[data-onclicka-zone],[data-pub-suivi],iframe[src*='/pub/']," + adOverlaySelector + "," + sideAdSelector;
