@@ -1,74 +1,32 @@
+use std::sync::atomic::{AtomicBool, Ordering};
 
-use std::sync::Mutex;
-
-use objc2::MainThreadMarker;
-use objc2_app_kit::{NSApplication, NSApplicationPresentationOptions, NSWindow, NSWindowButton};
-use objc2_foundation::NSRect;
+use objc2_app_kit::{NSWindow, NSWindowButton};
 use tauri::WebviewWindow;
 
-struct SavedWindow {
-    frame: NSRect,
-    options: NSApplicationPresentationOptions,
-}
+/// A video is displayed in fullscreen by the page.
+static VIDEO_ACTIVE: AtomicBool = AtomicBool::new(false);
+/// The window entered fullscreen for the video, so it must leave it afterwards.
+static ENTERED_FOR_VIDEO: AtomicBool = AtomicBool::new(false);
 
-unsafe impl Send for SavedWindow {}
-
-static VIDEO_FULLSCREEN: Mutex<Option<SavedWindow>> = Mutex::new(None);
-
-/// Covers the whole screen without creating a fullscreen Space, and hides the
-/// menu bar and Dock completely (no reveal when the pointer reaches the top).
+/// Uses the native macOS fullscreen, where the menu bar and the title bar come
+/// back when the pointer reaches the top of the screen.
 pub fn set_video_fullscreen(window: &WebviewWindow, enable: bool) {
-    if window.is_fullscreen().unwrap_or(false) {
-        return;
-    }
-    let Ok(handle) = window.ns_window() else {
-        return;
-    };
-    let handle = handle as usize;
-    let traffic_window = window.clone();
-    let _ = window.run_on_main_thread(move || unsafe {
-        let Some(mtm) = MainThreadMarker::new() else {
-            return;
-        };
-        let ns_window = &*(handle as *const NSWindow);
-        let app = NSApplication::sharedApplication(mtm);
-        let mut saved = VIDEO_FULLSCREEN.lock().unwrap_or_else(|error| error.into_inner());
-        if enable {
-            if saved.is_some() {
-                return;
-            }
-            let Some(screen) = ns_window.screen() else {
-                return;
-            };
-            *saved = Some(SavedWindow {
-                frame: ns_window.frame(),
-                options: app.presentationOptions(),
-            });
-            app.setPresentationOptions(
-                NSApplicationPresentationOptions::HideDock
-                    | NSApplicationPresentationOptions::HideMenuBar,
-            );
-            set_buttons_hidden(ns_window, true);
-            ns_window.setFrame_display(screen.frame(), true);
-        } else if let Some(previous) = saved.take() {
-            app.setPresentationOptions(previous.options);
-            ns_window.setFrame_display(previous.frame, true);
-            set_buttons_hidden(ns_window, false);
-            drop(saved);
-            place_traffic_lights(&traffic_window);
+    VIDEO_ACTIVE.store(enable, Ordering::SeqCst);
+    if enable {
+        if !window.is_fullscreen().unwrap_or(false) {
+            ENTERED_FOR_VIDEO.store(true, Ordering::SeqCst);
+            let _ = window.set_fullscreen(true);
         }
-    });
+    } else if ENTERED_FOR_VIDEO.swap(false, Ordering::SeqCst) {
+        let _ = window.set_fullscreen(false);
+    }
 }
 
-unsafe fn set_buttons_hidden(window: &NSWindow, hidden: bool) {
-    for kind in [
-        NSWindowButton::CloseButton,
-        NSWindowButton::MiniaturizeButton,
-        NSWindowButton::ZoomButton,
-    ] {
-        if let Some(button) = window.standardWindowButton(kind) {
-            button.setHidden(hidden);
-        }
+/// Takes the video out of fullscreen when the window left it through macOS
+/// (green button, menu or keyboard shortcut).
+pub fn sync_video_fullscreen(window: &WebviewWindow) {
+    if VIDEO_ACTIVE.load(Ordering::SeqCst) && !window.is_fullscreen().unwrap_or(false) {
+        let _ = window.eval("document.exitFullscreen()");
     }
 }
 

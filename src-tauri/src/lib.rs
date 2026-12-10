@@ -1416,7 +1416,10 @@ pub fn run() {
                     if window.label() == "main" {
                         if let Some(webview) = app.get_webview_window("main") {
                             #[cfg(target_os = "macos")]
-                            macos::place_traffic_lights(&webview);
+                            {
+                                macos::place_traffic_lights(&webview);
+                                macos::sync_video_fullscreen(&webview);
+                            }
                             save_window_size(app, &webview, false);
                         }
                     }
