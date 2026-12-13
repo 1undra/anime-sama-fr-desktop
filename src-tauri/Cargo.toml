@@ -1,6 +1,6 @@
 [package]
 name = "anime-sama"
-version = "1.0.29"
+version = "1.0.30"
 description = "The anime-sama desktop app!"
 authors = ["Trax"]
 license = "MPL-2.0"
