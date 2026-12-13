@@ -172,7 +172,6 @@
         window.open = () => null;
         const frameHost = location.hostname;
         document.addEventListener("click", event => {
-            // The site's own external links (Discord…) are opened in the browser by start().
             if (window === window.top) return;
             const anchor = event.target && event.target.closest && event.target.closest("a[href]");
             if (!anchor) return;
@@ -279,8 +278,6 @@
     const isMac = /Mac/i.test(navigator.platform || navigator.userAgent);
 
     if (isMac && !window.__animeSamaFullscreen) {
-        // WebKit's element fullscreen opens a separate window on macOS. Emulate the
-        // Fullscreen API in every frame and put the main window in native fullscreen instead.
         window.__animeSamaFullscreen = true;
         const attr = "data-anime-sama-fullscreen";
         const isTop = window === window.top;
@@ -415,7 +412,6 @@
     const invoke = (command, args) => core.invoke(command, args).catch(() => undefined);
 
     if (window === window.top) {
-        // Links to other sites open in the default browser instead of being dropped.
         document.addEventListener("click", event => {
             if (!event.isTrusted || event.defaultPrevented || event.button !== 0) return;
             const anchor = event.target && event.target.closest && event.target.closest("a[href]");

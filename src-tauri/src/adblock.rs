@@ -25,7 +25,7 @@ const LISTS: &[&str] = &[
     "https://malware-filter.gitlab.io/urlhaus-filter/urlhaus-filter-ag-online.txt",
 ];
 
-const CUSTOM: &[&str] = &["anime-sama.to##.ad-container", "anime-sama.to##.ad-label"];
+const CUSTOM: &[&str] = &["anime-sama.tv##.ad-container", "anime-sama.tv##.ad-label"];
 
 const CRITICAL: &[&str] = &[
     "acscdn.com",
@@ -82,7 +82,7 @@ const CRITICAL: &[&str] = &[
 
 #[cfg(windows)]
 const WHITELIST: &[&str] = &[
-    "anime-sama.to",
+    "anime-sama.tv",
     "tauri.localhost",
     "cdn.jsdelivr.net",
     "jsdelivr.net",

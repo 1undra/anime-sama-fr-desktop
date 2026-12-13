@@ -8,8 +8,8 @@
     ],
     "remote": {
         "urls": [
-            "https://anime-sama.to/*",
-            "https://*.anime-sama.to/*"
+            "https://anime-sama.tv/*",
+            "https://*.anime-sama.tv/*"
         ]
     },
     "permissions": [

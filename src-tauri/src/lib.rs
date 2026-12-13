@@ -38,7 +38,7 @@ use settings::Settings;
 use translations::Translations;
 
 pub const APP_KEY: &str = "Anime Sama";
-pub const BASE_URL: &str = "https://anime-sama.to";
+pub const BASE_URL: &str = "https://anime-sama.tv";
 pub const REPO: &str = "1undra/anime-sama-fr-desktop";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const DISCORD_CLIENT_ID: &str = "1560680963674214461";

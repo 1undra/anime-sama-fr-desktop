@@ -3,13 +3,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use objc2_app_kit::{NSWindow, NSWindowButton};
 use tauri::WebviewWindow;
 
-/// A video is displayed in fullscreen by the page.
 static VIDEO_ACTIVE: AtomicBool = AtomicBool::new(false);
-/// The window entered fullscreen for the video, so it must leave it afterwards.
 static ENTERED_FOR_VIDEO: AtomicBool = AtomicBool::new(false);
 
-/// Uses the native macOS fullscreen, where the menu bar and the title bar come
-/// back when the pointer reaches the top of the screen.
 pub fn set_video_fullscreen(window: &WebviewWindow, enable: bool) {
     VIDEO_ACTIVE.store(enable, Ordering::SeqCst);
     if enable {
@@ -22,8 +18,6 @@ pub fn set_video_fullscreen(window: &WebviewWindow, enable: bool) {
     }
 }
 
-/// Takes the video out of fullscreen when the window left it through macOS
-/// (green button, menu or keyboard shortcut).
 pub fn sync_video_fullscreen(window: &WebviewWindow) {
     if VIDEO_ACTIVE.load(Ordering::SeqCst) && !window.is_fullscreen().unwrap_or(false) {
         let _ = window.eval("document.exitFullscreen()");

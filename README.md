@@ -1,7 +1,7 @@
 <a name="top"></a>
 <div id="readme-head" align="center">
     <h1 id="readme-title">Anime Sama.to Desktop</h1>
-    <h4 id="readme-description">The anime-sama.to desktop app!</h4>
+    <h4 id="readme-description">The anime-sama.tv desktop app!</h4>
     <a id="readme-shield-last-commit" href="https://github.com/1undra/anime-sama-fr-desktop/commits/main">
         <img id="readme-shield-last-commit-img" src="https://badgen.net/github/last-commit/1undra/anime-sama-fr-desktop?style=flat&labelColor=555&color=007ec6" alt="Last commit" />
     </a>
